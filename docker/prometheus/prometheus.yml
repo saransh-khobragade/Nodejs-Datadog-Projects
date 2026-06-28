@@ -1,0 +1,41 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  # App running inside docker compose. Docker's embedded DNS returns one A
+  # record per `app` replica, so this discovers and scrapes every container
+  # individually (each gets its own `instance` label). Scales automatically
+  # with APP_REPLICAS — no config change needed when the replica count changes.
+  - job_name: express-api
+    metrics_path: /metrics
+    dns_sd_configs:
+      - names:
+          - app
+        type: A
+        port: 3000
+        refresh_interval: 10s
+    relabel_configs:
+      - target_label: service
+        replacement: express-api
+
+  # App running on the host via `npm run dev` (shows DOWN when not running).
+  - job_name: express-api-host
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - host.docker.internal:3000
+        labels:
+          service: express-api
+
+  # nginx load balancer edge metrics, via nginx-prometheus-exporter.
+  - job_name: nginx
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - nginx-exporter:9113
+        labels:
+          service: nginx-lb

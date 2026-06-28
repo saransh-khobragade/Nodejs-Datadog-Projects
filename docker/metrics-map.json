@@ -1,0 +1,120 @@
+{
+  "service": "express-api",
+  "metrics": [
+    {
+      "canonical": "http.requests",
+      "type": "counter",
+      "labels": ["method", "status", "route", "service", "env"],
+      "prometheus": "http_requests_total",
+      "datadog": "http.requests",
+      "grafana_query": "sum(rate(http_requests_total{service=\"express-api\"}[5m]))",
+      "datadog_query": "sum:http.requests{service:express-api}.as_rate()"
+    },
+    {
+      "canonical": "http.response_time",
+      "type": "histogram",
+      "unit": "milliseconds",
+      "labels": ["method", "status", "route", "service", "env"],
+      "prometheus": "http_response_time_ms",
+      "datadog": "http.response_time",
+      "grafana_query": "histogram_quantile(0.95, sum(rate(http_response_time_ms_bucket{service=\"express-api\"}[5m])) by (le))",
+      "datadog_query": "p95:http.response_time{service:express-api}"
+    },
+    {
+      "canonical": "http.active_requests",
+      "type": "gauge",
+      "labels": ["method", "service", "env"],
+      "prometheus": "http_active_requests",
+      "datadog": "http.active_requests",
+      "grafana_query": "sum(http_active_requests{service=\"express-api\"})",
+      "datadog_query": "avg:http.active_requests{service:express-api}"
+    },
+    {
+      "canonical": "api.users.fetched",
+      "type": "counter",
+      "labels": ["source", "service", "env"],
+      "prometheus": "api_users_fetched_total",
+      "datadog": "api.users.fetched",
+      "grafana_query": "sum(rate(api_users_fetched_total{service=\"express-api\"}[5m]))",
+      "datadog_query": "sum:api.users.fetched{service:express-api}.as_rate()"
+    },
+    {
+      "canonical": "api.orders.created",
+      "type": "counter",
+      "labels": ["currency", "service", "env"],
+      "prometheus": "api_orders_created_total",
+      "datadog": "api.orders.created",
+      "grafana_query": "sum(rate(api_orders_created_total{service=\"express-api\"}[5m])) by (currency)",
+      "datadog_query": "sum:api.orders.created{service:express-api} by {currency}.as_rate()"
+    },
+    {
+      "canonical": "graphql.operations",
+      "type": "counter",
+      "labels": ["operation", "type", "status", "service", "env"],
+      "prometheus": "graphql_operations_total",
+      "datadog": "graphql.operations",
+      "grafana_query": "sum(rate(graphql_operations_total{service=\"express-api\"}[5m])) by (operation)",
+      "datadog_query": "sum:graphql.operations{service:express-api} by {operation}.as_rate()"
+    },
+    {
+      "canonical": "graphql.operation_time",
+      "type": "histogram",
+      "unit": "milliseconds",
+      "labels": ["operation", "type", "service", "env"],
+      "prometheus": "graphql_operation_time_ms",
+      "datadog": "graphql.operation_time",
+      "grafana_query": "histogram_quantile(0.95, sum(rate(graphql_operation_time_ms_bucket{service=\"express-api\"}[5m])) by (le))",
+      "datadog_query": "p95:graphql.operation_time{service:express-api}"
+    },
+    {
+      "canonical": "graphql.errors",
+      "type": "counter",
+      "labels": ["operation", "type", "service", "env"],
+      "prometheus": "graphql_errors_total",
+      "datadog": "graphql.errors",
+      "grafana_query": "sum(rate(graphql_errors_total{service=\"express-api\"}[5m])) by (operation)",
+      "datadog_query": "sum:graphql.errors{service:express-api} by {operation}.as_rate()"
+    },
+    {
+      "canonical": "http.request_size",
+      "type": "histogram",
+      "unit": "bytes",
+      "labels": ["method", "route", "service", "env"],
+      "prometheus": "http_request_size_bytes",
+      "datadog": "http.request_size",
+      "grafana_query": "histogram_quantile(0.95, sum(rate(http_request_size_bytes_bucket{service=\"express-api\"}[5m])) by (le))",
+      "datadog_query": "p95:http.request_size{service:express-api}"
+    },
+    {
+      "canonical": "http.response_size",
+      "type": "histogram",
+      "unit": "bytes",
+      "labels": ["method", "route", "status", "service", "env"],
+      "prometheus": "http_response_size_bytes",
+      "datadog": "http.response_size",
+      "grafana_query": "histogram_quantile(0.95, sum(rate(http_response_size_bytes_bucket{service=\"express-api\"}[5m])) by (le))",
+      "datadog_query": "p95:http.response_size{service:express-api}"
+    },
+    {
+      "canonical": "http.errors",
+      "type": "counter",
+      "labels": ["method", "route", "status", "type", "service", "env"],
+      "prometheus": "http_errors_total",
+      "datadog": "http.errors",
+      "grafana_query": "sum(rate(http_errors_total{service=\"express-api\"}[5m])) by (type)",
+      "datadog_query": "sum:http.errors{service:express-api} by {type}.as_rate()"
+    },
+    {
+      "canonical": "app.info",
+      "type": "gauge",
+      "labels": ["version", "runtime", "service", "env"],
+      "prometheus": "app_info",
+      "datadog": "app.info",
+      "grafana_query": "app_info{service=\"express-api\"}",
+      "datadog_query": "avg:app.info{service:express-api} by {version,runtime}"
+    },
+    {
+      "_comment": "Runtime metrics (CPU, memory, heap, event-loop lag, GC, handles) are auto-collected: Prometheus via prom-client collectDefaultMetrics (process_*, nodejs_*), Datadog via runtimeMetrics:true (runtime.node.*)."
+    }
+  ]
+}

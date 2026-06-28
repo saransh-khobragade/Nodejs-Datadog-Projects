@@ -1,0 +1,59 @@
+[
+  {
+    "name": "[express-api] High 5xx error rate",
+    "type": "query alert",
+    "query": "sum(last_5m):sum:http.errors{service:express-api,type:server_error}.as_rate() / sum:http.requests{service:express-api}.as_rate() > 0.05",
+    "message": "More than 5% of requests are returning 5xx. @slack-your-channel",
+    "tags": ["service:express-api"],
+    "options": {
+      "thresholds": { "critical": 0.05, "warning": 0.02 },
+      "notify_no_data": false,
+      "renotify_interval": 0
+    }
+  },
+  {
+    "name": "[express-api] High p95 latency",
+    "type": "query alert",
+    "query": "p95(last_5m):p95:http.response_time{service:express-api} > 500",
+    "message": "p95 HTTP response time is above 500ms. @slack-your-channel",
+    "tags": ["service:express-api"],
+    "options": {
+      "thresholds": { "critical": 500, "warning": 300 },
+      "notify_no_data": false
+    }
+  },
+  {
+    "name": "[express-api] High event loop lag",
+    "type": "query alert",
+    "query": "avg(last_5m):avg:runtime.node.event_loop.delay.max{service:express-api} > 100",
+    "message": "Node.js event loop lag is high (app may be CPU-blocked). @slack-your-channel",
+    "tags": ["service:express-api"],
+    "options": {
+      "thresholds": { "critical": 100, "warning": 50 },
+      "notify_no_data": false
+    }
+  },
+  {
+    "name": "[express-api] High GraphQL error rate",
+    "type": "query alert",
+    "query": "sum(last_5m):sum:graphql.errors{service:express-api}.as_rate() / sum:graphql.operations{service:express-api}.as_rate() > 0.05",
+    "message": "More than 5% of GraphQL operations are erroring. @slack-your-channel",
+    "tags": ["service:express-api"],
+    "options": {
+      "thresholds": { "critical": 0.05, "warning": 0.02 },
+      "notify_no_data": false
+    }
+  },
+  {
+    "name": "[express-api] No metrics received",
+    "type": "query alert",
+    "query": "sum(last_10m):sum:http.requests{service:express-api}.as_count() < 1",
+    "message": "No HTTP request metrics received from express-api in 10m. @slack-your-channel",
+    "tags": ["service:express-api"],
+    "options": {
+      "thresholds": { "critical": 1 },
+      "notify_no_data": true,
+      "no_data_timeframe": 10
+    }
+  }
+]

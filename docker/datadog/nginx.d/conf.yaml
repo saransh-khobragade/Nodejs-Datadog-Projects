@@ -1,0 +1,8 @@
+init_config:
+
+instances:
+  # Datadog agent scrapes the nginx load balancer's stub_status endpoint.
+  # Produces nginx.net.* metrics (connections, request rate, conn states).
+  - nginx_status_url: http://lb:8080/stub_status
+    tags:
+      - service:nginx-lb

@@ -1,0 +1,68 @@
+groups:
+  - name: express-api
+    rules:
+      - alert: High5xxErrorRate
+        expr: |
+          sum(rate(http_errors_total{service="express-api",type="server_error"}[5m]))
+            /
+          clamp_min(sum(rate(http_requests_total{service="express-api"}[5m])), 1)
+            > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High 5xx error rate on express-api"
+          description: "More than 5% of requests are returning 5xx over the last 5m."
+
+      - alert: HighRequestLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(http_response_time_ms_bucket{service="express-api"}[5m])) by (le)
+          ) > 500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 latency on express-api"
+          description: "p95 HTTP response time is above 500ms for 5m."
+
+      - alert: HighEventLoopLag
+        expr: nodejs_eventloop_lag_p99_seconds{service="express-api"} > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Event loop lag is high"
+          description: "Node.js p99 event loop lag is above 100ms for 2m (app may be CPU-blocked)."
+
+      - alert: HighGraphQLErrorRate
+        expr: |
+          sum(rate(graphql_errors_total{service="express-api"}[5m]))
+            /
+          clamp_min(sum(rate(graphql_operations_total{service="express-api"}[5m])), 1)
+            > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High GraphQL error rate"
+          description: "More than 5% of GraphQL operations are erroring over the last 5m."
+
+      - alert: HighMemoryUsage
+        expr: |
+          process_resident_memory_bytes{service="express-api"} > 5e8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High resident memory on express-api"
+          description: "Resident memory is above 500MB for 5m."
+
+      - alert: AppDown
+        expr: up{job="express-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "express-api target is down"
+          description: "Prometheus cannot scrape the express-api /metrics endpoint."

@@ -1,0 +1,545 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "title": "Request Rate",
+      "description": "Datadog equivalent: sum:http.requests{*}.as_rate()",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{service=\"express-api\"}[5m]))",
+          "legendFormat": "requests/s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "title": "Response Time p95",
+      "description": "Datadog equivalent: p95:http.response_time{*}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_response_time_ms_bucket{service=\"express-api\"}[5m])) by (le))",
+          "legendFormat": "p95 ms"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(http_response_time_ms_bucket{service=\"express-api\"}[5m])) by (le))",
+          "legendFormat": "p50 ms"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      }
+    },
+    {
+      "title": "Active Requests",
+      "description": "Datadog equivalent: avg:http.active_requests{*}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(http_active_requests{service=\"express-api\"})",
+          "legendFormat": "active"
+        }
+      ]
+    },
+    {
+      "title": "Error Rate (4xx/5xx)",
+      "description": "Datadog equivalent: sum:http.requests{status:4* OR status:5*}.as_rate()",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{service=\"express-api\",status=~\"4..|5..\"}[5m]))",
+          "legendFormat": "errors/s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "title": "Requests by Route",
+      "description": "Datadog equivalent: sum:http.requests{*} by {route}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{service=\"express-api\"}[5m])) by (route)",
+          "legendFormat": "{{route}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "title": "Users Fetched",
+      "description": "Datadog equivalent: sum:api.users.fetched{*}.as_rate()",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "expr": "sum(rate(api_users_fetched_total{service=\"express-api\"}[5m]))",
+          "legendFormat": "users/s"
+        }
+      ]
+    },
+    {
+      "title": "Orders Created",
+      "description": "Datadog equivalent: sum:api.orders.created{*}.as_rate()",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "expr": "sum(rate(api_orders_created_total{service=\"express-api\"}[5m])) by (currency)",
+          "legendFormat": "{{currency}}"
+        }
+      ]
+    },
+    {
+      "title": "GraphQL Operation Rate",
+      "description": "Datadog equivalent: sum:graphql.operations{*} by {operation}.as_rate()",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 24 },
+      "targets": [
+        {
+          "expr": "sum(rate(graphql_operations_total{service=\"express-api\"}[5m])) by (operation)",
+          "legendFormat": "{{operation}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "title": "GraphQL Latency p95",
+      "description": "Datadog equivalent: p95:graphql.operation_time{*}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 24 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(graphql_operation_time_ms_bucket{service=\"express-api\"}[5m])) by (le))",
+          "legendFormat": "p95 ms"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(graphql_operation_time_ms_bucket{service=\"express-api\"}[5m])) by (le))",
+          "legendFormat": "p50 ms"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      }
+    },
+    {
+      "title": "GraphQL Errors",
+      "description": "Datadog equivalent: sum:graphql.operations{status:error}.as_rate()",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 24 },
+      "targets": [
+        {
+          "expr": "sum(rate(graphql_operations_total{service=\"express-api\",status=\"error\"}[5m])) by (operation)",
+          "legendFormat": "{{operation}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "title": "HTTP Errors by Type",
+      "description": "Datadog equivalent: sum:http.errors{*} by {type}.as_rate()",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 32 },
+      "targets": [
+        {
+          "expr": "sum(rate(http_errors_total{service=\"express-api\"}[5m])) by (type)",
+          "legendFormat": "{{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "title": "HTTP Errors by Route",
+      "description": "Datadog equivalent: sum:http.errors{*} by {route,status}.as_rate()",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 32 },
+      "targets": [
+        {
+          "expr": "sum(rate(http_errors_total{service=\"express-api\"}[5m])) by (route, status)",
+          "legendFormat": "{{route}} {{status}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "title": "Payload Size p95 (req/resp)",
+      "description": "Datadog equivalent: p95:http.request_size{*}, p95:http.response_size{*}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 32 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_size_bytes_bucket{service=\"express-api\"}[5m])) by (le))",
+          "legendFormat": "request p95"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_response_size_bytes_bucket{service=\"express-api\"}[5m])) by (le))",
+          "legendFormat": "response p95"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        }
+      }
+    },
+    {
+      "title": "Order Value (revenue/s + p95)",
+      "description": "Datadog equivalent: sum:api.order_value.sum{*} by {currency}.as_rate(), p95:api.order_value{*}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 40 },
+      "targets": [
+        {
+          "expr": "sum(rate(api_order_value_sum{service=\"express-api\"}[5m])) by (currency)",
+          "legendFormat": "{{currency}} revenue/s"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(api_order_value_bucket{service=\"express-api\"}[5m])) by (le))",
+          "legendFormat": "p95 order value"
+        }
+      ]
+    },
+    {
+      "title": "Slowest Resolvers p95",
+      "description": "Datadog equivalent: p95:graphql.field_time{*} by {parentType,field}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 40 },
+      "targets": [
+        {
+          "expr": "topk(5, histogram_quantile(0.95, sum(rate(graphql_field_time_ms_bucket{service=\"express-api\"}[5m])) by (le, parentType, field)))",
+          "legendFormat": "{{parentType}}.{{field}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        }
+      }
+    },
+    {
+      "title": "GraphQL Errors by Phase",
+      "description": "Datadog equivalent: sum:graphql.errors{*} by {phase}.as_rate()",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 40 },
+      "targets": [
+        {
+          "expr": "sum(rate(graphql_errors_total{service=\"express-api\"}[5m])) by (phase)",
+          "legendFormat": "{{phase}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "title": "Requests by Instance (replica load)",
+      "description": "Per-replica request rate — should be roughly even if load balancing works. Datadog equivalent: sum:http.requests{*} by {instance}.as_rate()",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 48 },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{service=\"express-api\"}[5m])) by (instance)",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "title": "Products Fetched",
+      "description": "Datadog equivalent: sum:api.products.fetched{*}.as_rate()",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 48 },
+      "targets": [
+        {
+          "expr": "sum(rate(api_products_fetched_total{service=\"express-api\"}[5m]))",
+          "legendFormat": "products/s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "title": "GraphQL Active Operations",
+      "description": "In-flight GraphQL operations. Datadog equivalent: sum:graphql.active_operations{*}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 48 },
+      "targets": [
+        {
+          "expr": "sum(graphql_active_operations{service=\"express-api\"})",
+          "legendFormat": "active"
+        }
+      ]
+    },
+    {
+      "title": "App Uptime by Instance",
+      "description": "Per-replica uptime; a drop to ~0 means that replica restarted. Datadog equivalent: max:app.uptime_seconds{*} by {instance}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 48 },
+      "targets": [
+        {
+          "expr": "app_uptime_seconds{service=\"express-api\"}",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "title": "Running Containers",
+      "description": "Number of app replicas currently scraped UP. Datadog equivalent: count_not_null(avg:app.uptime_seconds{*} by {instance})",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 56 },
+      "targets": [
+        {
+          "expr": "count(up{job=\"express-api\"} == 1)",
+          "legendFormat": "replicas"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "green", "value": 3 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "Event Loop Lag p99",
+      "description": "Node.js event loop delay per replica (prom-client default metric). High = CPU-bound / blocked loop. Datadog equivalent: max:runtime.node.event_loop.delay.max{*}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 56 },
+      "targets": [
+        {
+          "expr": "nodejs_eventloop_lag_p99_seconds{service=\"express-api\"}",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "title": "CPU Usage by Instance",
+      "description": "CPU cores consumed per replica (rate of process_cpu_seconds_total). Datadog equivalent: avg:runtime.node.cpu.total{*}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 56 },
+      "targets": [
+        {
+          "expr": "rate(process_cpu_seconds_total{service=\"express-api\"}[5m])",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      }
+    },
+    {
+      "title": "Memory by Instance (RSS / Heap)",
+      "description": "Resident + heap memory per replica (prom-client default metrics). Datadog equivalent: avg:runtime.node.mem.rss{*}, avg:runtime.node.mem.heap_used{*}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 56 },
+      "targets": [
+        {
+          "expr": "process_resident_memory_bytes{service=\"express-api\"}",
+          "legendFormat": "rss {{instance}}"
+        },
+        {
+          "expr": "nodejs_heap_size_used_bytes{service=\"express-api\"}",
+          "legendFormat": "heap {{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        }
+      }
+    },
+    {
+      "title": "GC Pause Rate",
+      "description": "Time spent in garbage collection per replica (rate of nodejs_gc_duration_seconds_sum). Datadog equivalent: avg:runtime.node.gc.pause.by.type{*} by {gc_type}",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 64 },
+      "targets": [
+        {
+          "expr": "sum(rate(nodejs_gc_duration_seconds_sum{service=\"express-api\"}[5m])) by (instance)",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "title": "Active Handles by Instance",
+      "description": "Open libuv handles per replica (sockets, timers, etc.); a steady climb can indicate a leak. prom-client default metric.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 64 },
+      "targets": [
+        {
+          "expr": "nodejs_active_handles_total{service=\"express-api\"}",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    },
+    {
+      "title": "nginx Up",
+      "description": "Whether the nginx exporter can reach the load balancer. Datadog equivalent: nginx.can_connect",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 72 },
+      "targets": [
+        {
+          "expr": "nginx_up",
+          "legendFormat": "up"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "nginx Active Connections",
+      "description": "Current client connections at the edge. Datadog equivalent: nginx.net.connections",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 72 },
+      "targets": [
+        {
+          "expr": "nginx_connections_active",
+          "legendFormat": "active"
+        }
+      ]
+    },
+    {
+      "title": "Edge vs App Request Rate",
+      "description": "nginx edge throughput vs app-received throughput. A persistent gap (edge > app) means requests are failing before reaching the replicas. Datadog equivalent: nginx.net.request_per_s vs sum:http.requests{}.as_rate()",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 72 },
+      "targets": [
+        {
+          "expr": "rate(nginx_http_requests_total[5m])",
+          "legendFormat": "edge (nginx)"
+        },
+        {
+          "expr": "sum(rate(http_requests_total{service=\"express-api\"}[5m]))",
+          "legendFormat": "app"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      }
+    },
+    {
+      "title": "nginx Connection States",
+      "description": "Reading / writing / waiting (keep-alive idle) connections. Datadog equivalent: nginx.net.reading, nginx.net.writing, nginx.net.waiting",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 72 },
+      "targets": [
+        {
+          "expr": "nginx_connections_reading",
+          "legendFormat": "reading"
+        },
+        {
+          "expr": "nginx_connections_writing",
+          "legendFormat": "writing"
+        },
+        {
+          "expr": "nginx_connections_waiting",
+          "legendFormat": "waiting"
+        }
+      ]
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["express-api", "metrics"],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Express API Overview",
+  "uid": "express-api-overview",
+  "version": 1
+}

@@ -1,0 +1,650 @@
+{
+  "title": "Express API Overview",
+  "description": "Import via Datadog → Dashboards → New Dashboard → Import JSON. Mirrors Grafana dashboard express-api-overview.",
+  "widgets": [
+    {
+      "definition": {
+        "title": "Request Rate",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:http.requests{service:express-api}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 0, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Response Time p95",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "p95:http.response_time{service:express-api}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 6, "y": 0, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Active Requests",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:http.active_requests{service:express-api}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 3, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Error Rate (4xx/5xx)",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1 + query2" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:http.requests{service:express-api,status:4*}.as_rate()"
+              },
+              {
+                "name": "query2",
+                "data_source": "metrics",
+                "query": "sum:http.requests{service:express-api,status:5*}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 4, "y": 3, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Requests by Route",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:http.requests{service:express-api} by {route}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 8, "y": 3, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Users Fetched",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:api.users.fetched{service:express-api}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 6, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Orders Created",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:api.orders.created{service:express-api} by {currency}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 6, "y": 6, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "GraphQL Operation Rate",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:graphql.operations{service:express-api} by {operation}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 9, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "GraphQL Latency p95",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "p95:graphql.operation_time{service:express-api}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 4, "y": 9, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "GraphQL Errors",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:graphql.operations{service:express-api,status:error} by {operation}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 8, "y": 9, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "HTTP Errors by Type",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:http.errors{service:express-api} by {type}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 12, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "HTTP Errors by Route",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:http.errors{service:express-api} by {route,status}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 4, "y": 12, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Payload Size p95 (req/resp)",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }, { "formula": "query2" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "p95:http.request_size{service:express-api}"
+              },
+              {
+                "name": "query2",
+                "data_source": "metrics",
+                "query": "p95:http.response_size{service:express-api}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 8, "y": 12, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Order Value (revenue/s + p95)",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }, { "formula": "query2" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:api.order_value.sum{service:express-api} by {currency}.as_rate()"
+              },
+              {
+                "name": "query2",
+                "data_source": "metrics",
+                "query": "p95:api.order_value{service:express-api}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 15, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Slowest Resolvers p95",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "p95:graphql.field_time{service:express-api} by {parentType,field}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 4, "y": 15, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "GraphQL Errors by Phase",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:graphql.errors{service:express-api} by {phase}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 8, "y": 15, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Requests by Instance (replica load)",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:http.requests{service:express-api} by {instance}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 18, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Products Fetched",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:api.products.fetched{service:express-api}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 3, "y": 18, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "GraphQL Active Operations",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "sum:graphql.active_operations{service:express-api}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 6, "y": 18, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "App Uptime by Instance",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "max:app.uptime_seconds{service:express-api} by {instance}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 9, "y": 18, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Running Containers",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "count_not_null(avg:app.uptime_seconds{service:express-api} by {instance})"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "autoscale": true,
+        "precision": 0
+      },
+      "layout": { "x": 0, "y": 21, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Event Loop Lag (max)",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "max:runtime.node.event_loop.delay.max{service:express-api}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 3, "y": 21, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "CPU Usage",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:runtime.node.cpu.total{service:express-api}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 6, "y": 21, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Memory (RSS / Heap)",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }, { "formula": "query2" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:runtime.node.mem.rss{service:express-api}"
+              },
+              {
+                "name": "query2",
+                "data_source": "metrics",
+                "query": "avg:runtime.node.mem.heap_used{service:express-api}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 9, "y": 21, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "GC Pause",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:runtime.node.gc.pause.by.type{service:express-api} by {gc_type}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 0, "y": 24, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Active Handles",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:runtime.node.async_resources.timeout{service:express-api}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 3, "y": 24, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "nginx Up",
+        "type": "query_value",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:nginx.can_connect{service:nginx-lb}"
+              }
+            ],
+            "response_format": "scalar"
+          }
+        ],
+        "precision": 0
+      },
+      "layout": { "x": 0, "y": 27, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "nginx Active Connections",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:nginx.net.connections{service:nginx-lb}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 3, "y": 27, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Edge vs App Request Rate",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [{ "formula": "query1" }, { "formula": "query2" }],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:nginx.net.request_per_s{service:nginx-lb}"
+              },
+              {
+                "name": "query2",
+                "data_source": "metrics",
+                "query": "sum:http.requests{service:express-api}.as_rate()"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 6, "y": 27, "width": 3, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "nginx Connection States",
+        "type": "timeseries",
+        "requests": [
+          {
+            "formulas": [
+              { "formula": "query1" },
+              { "formula": "query2" },
+              { "formula": "query3" }
+            ],
+            "queries": [
+              {
+                "name": "query1",
+                "data_source": "metrics",
+                "query": "avg:nginx.net.reading{service:nginx-lb}"
+              },
+              {
+                "name": "query2",
+                "data_source": "metrics",
+                "query": "avg:nginx.net.writing{service:nginx-lb}"
+              },
+              {
+                "name": "query3",
+                "data_source": "metrics",
+                "query": "avg:nginx.net.waiting{service:nginx-lb}"
+              }
+            ],
+            "response_format": "timeseries"
+          }
+        ]
+      },
+      "layout": { "x": 9, "y": 27, "width": 3, "height": 3 }
+    }
+  ],
+  "layout_type": "ordered",
+  "template_variables": []
+}
