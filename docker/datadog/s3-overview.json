@@ -1,0 +1,71 @@
+{
+  "title": "S3 (MinIO)",
+  "description": "MinIO/S3 storage metrics + app-level storage.uploads from service-d.",
+  "widgets": [
+    {
+      "definition": {
+        "title": "S3 Request Rate",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "sum:minio.s3.requests.total{*} by {api}.as_rate()" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 0, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Storage Capacity",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }, { "formula": "query2" }],
+          "queries": [
+            { "name": "query1", "data_source": "metrics", "query": "avg:minio.cluster.capacity.usable.total{*}" },
+            { "name": "query2", "data_source": "metrics", "query": "avg:minio.cluster.capacity.usable.free{*}" }
+          ],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 6, "y": 0, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "App — Upload Rate",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "sum:storage.uploads{*} by {bucket,status}.as_rate()" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 3, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "App — Upload Latency p95",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "p95:storage.upload_time{*} by {bucket}" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 4, "y": 3, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "App — Upload Errors",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "sum:storage.uploads{status:error} by {bucket}.as_rate()" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 8, "y": 3, "width": 4, "height": 3 }
+    }
+  ],
+  "layout_type": "ordered",
+  "template_variables": []
+}

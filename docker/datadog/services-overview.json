@@ -1,0 +1,98 @@
+{
+  "title": "Services Overview",
+  "description": "Cross-service health: messaging, DB, storage, and runtime metrics for service-a, service-c, service-d.",
+  "widgets": [
+    {
+      "definition": {
+        "title": "Messaging Throughput by Service",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }, { "formula": "query2" }],
+          "queries": [
+            { "name": "query1", "data_source": "metrics", "query": "sum:messaging.produced{*} by {service}.as_rate()" },
+            { "name": "query2", "data_source": "metrics", "query": "sum:messaging.consumed{*} by {service}.as_rate()" }
+          ],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 0, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Message Processing Latency p95",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "p95:messaging.processing_time{*} by {service}" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 6, "y": 0, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "DB Query Time p95",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "p95:db.query_time{*} by {service,operation}" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 3, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "DB Errors",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "sum:db.errors{*} by {service,operation}.as_rate()" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 4, "y": 3, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "S3 Uploads",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "sum:storage.uploads{*} by {service,status}.as_rate()" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 8, "y": 3, "width": 4, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Event Loop Lag",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "max:runtime.node.event_loop.delay.max{*} by {service,instance}" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 6, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "CPU / Memory",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }, { "formula": "query2" }],
+          "queries": [
+            { "name": "query1", "data_source": "metrics", "query": "avg:runtime.node.cpu.total{*} by {service}" },
+            { "name": "query2", "data_source": "metrics", "query": "avg:runtime.node.mem.rss{*} by {service}" }
+          ],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 6, "y": 6, "width": 6, "height": 3 }
+    }
+  ],
+  "layout_type": "ordered",
+  "template_variables": []
+}

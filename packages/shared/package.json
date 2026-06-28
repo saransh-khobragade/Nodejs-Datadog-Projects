@@ -1,0 +1,21 @@
+{
+  "name": "@app/shared",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@app/observability": "*",
+    "@aws-sdk/client-s3": "^3.726.0",
+    "amqplib": "^0.10.5",
+    "ioredis": "^5.4.2",
+    "kafkajs": "^2.2.4",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/amqplib": "^0.10.6",
+    "@types/pg": "^8.11.10"
+  }
+}

@@ -1,3 +1,5 @@
+/** Shared in-memory domain data — single source of truth for REST and GraphQL. */
+
 export interface User {
   id: string;
   name: string;

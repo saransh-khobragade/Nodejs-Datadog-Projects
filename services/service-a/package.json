@@ -1,0 +1,24 @@
+{
+  "name": "service-a",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -b",
+    "start": "node dist/index.js",
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts"
+  },
+  "dependencies": {
+    "@apollo/server": "^5.5.1",
+    "@app/observability": "*",
+    "@app/shared": "*",
+    "@as-integrations/express4": "^1.1.2",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "graphql": "^16.14.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.0"
+  }
+}

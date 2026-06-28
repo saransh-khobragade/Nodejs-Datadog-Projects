@@ -448,89 +448,11 @@
           "legendFormat": "{{instance}}"
         }
       ]
-    },
-    {
-      "title": "nginx Up",
-      "description": "Whether the nginx exporter can reach the load balancer. Datadog equivalent: nginx.can_connect",
-      "type": "stat",
-      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 72 },
-      "targets": [
-        {
-          "expr": "nginx_up",
-          "legendFormat": "up"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": { "mode": "thresholds" },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              { "color": "red", "value": null },
-              { "color": "green", "value": 1 }
-            ]
-          }
-        }
-      }
-    },
-    {
-      "title": "nginx Active Connections",
-      "description": "Current client connections at the edge. Datadog equivalent: nginx.net.connections",
-      "type": "timeseries",
-      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 72 },
-      "targets": [
-        {
-          "expr": "nginx_connections_active",
-          "legendFormat": "active"
-        }
-      ]
-    },
-    {
-      "title": "Edge vs App Request Rate",
-      "description": "nginx edge throughput vs app-received throughput. A persistent gap (edge > app) means requests are failing before reaching the replicas. Datadog equivalent: nginx.net.request_per_s vs sum:http.requests{}.as_rate()",
-      "type": "timeseries",
-      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 72 },
-      "targets": [
-        {
-          "expr": "rate(nginx_http_requests_total[5m])",
-          "legendFormat": "edge (nginx)"
-        },
-        {
-          "expr": "sum(rate(http_requests_total{service=\"express-api\"}[5m]))",
-          "legendFormat": "app"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps"
-        }
-      }
-    },
-    {
-      "title": "nginx Connection States",
-      "description": "Reading / writing / waiting (keep-alive idle) connections. Datadog equivalent: nginx.net.reading, nginx.net.writing, nginx.net.waiting",
-      "type": "timeseries",
-      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 72 },
-      "targets": [
-        {
-          "expr": "nginx_connections_reading",
-          "legendFormat": "reading"
-        },
-        {
-          "expr": "nginx_connections_writing",
-          "legendFormat": "writing"
-        },
-        {
-          "expr": "nginx_connections_waiting",
-          "legendFormat": "waiting"
-        }
-      ]
     }
   ],
   "refresh": "10s",
   "schemaVersion": 39,
-  "tags": ["express-api", "metrics"],
+  "tags": ["service-a", "express-api", "http", "graphql"],
   "templating": {
     "list": []
   },
@@ -539,7 +461,7 @@
     "to": "now"
   },
   "timezone": "browser",
-  "title": "Express API Overview",
-  "uid": "express-api-overview",
+  "title": "Service A (API)",
+  "uid": "service-a-overview",
   "version": 1
 }

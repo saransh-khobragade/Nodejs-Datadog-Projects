@@ -6,15 +6,14 @@ rule_files:
   - /etc/prometheus/alerts.yml
 
 scrape_configs:
-  # App running inside docker compose. Docker's embedded DNS returns one A
-  # record per `app` replica, so this discovers and scrapes every container
-  # individually (each gets its own `instance` label). Scales automatically
-  # with APP_REPLICAS — no config change needed when the replica count changes.
+  # service-a inside docker compose. Docker's embedded DNS returns one A record
+  # per replica, so this discovers and scrapes every container individually
+  # (each gets its own `instance` label). Scales automatically with APP_REPLICAS.
   - job_name: express-api
     metrics_path: /metrics
     dns_sd_configs:
       - names:
-          - app
+          - service-a
         type: A
         port: 3000
         refresh_interval: 10s
@@ -22,7 +21,7 @@ scrape_configs:
       - target_label: service
         replacement: express-api
 
-  # App running on the host via `npm run dev` (shows DOWN when not running).
+  # service-a running on the host via `npm run dev` (shows DOWN when not running).
   - job_name: express-api-host
     metrics_path: /metrics
     static_configs:
@@ -30,6 +29,23 @@ scrape_configs:
           - host.docker.internal:3000
         labels:
           service: express-api
+
+  # service-c / service-d: one process handles all pipelines (multi-topic / multi-queue).
+  - job_name: service-c
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - service-c:9100
+        labels:
+          service: service-c
+
+  - job_name: service-d
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - service-d:9100
+        labels:
+          service: service-d
 
   # nginx load balancer edge metrics, via nginx-prometheus-exporter.
   - job_name: nginx
@@ -39,3 +55,41 @@ scrape_configs:
           - nginx-exporter:9113
         labels:
           service: nginx-lb
+
+  # ---------------- Infrastructure exporters ----------------
+  - job_name: postgres
+    static_configs:
+      - targets:
+          - postgres-exporter:9187
+        labels:
+          service: postgres
+
+  - job_name: redis
+    static_configs:
+      - targets:
+          - redis-exporter:9121
+        labels:
+          service: redis
+
+  - job_name: kafka
+    static_configs:
+      - targets:
+          - kafka-exporter:9308
+        labels:
+          service: kafka
+
+  - job_name: rabbitmq
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - rabbitmq:15692
+        labels:
+          service: rabbitmq
+
+  - job_name: minio
+    metrics_path: /minio/v2/metrics/cluster
+    static_configs:
+      - targets:
+          - minio:9000
+        labels:
+          service: minio

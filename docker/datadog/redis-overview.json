@@ -1,0 +1,59 @@
+{
+  "title": "Redis",
+  "description": "Redis server metrics (integration) + app-level cache.requests from services.",
+  "widgets": [
+    {
+      "definition": {
+        "title": "Memory Used",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "avg:redis.mem.used{*}" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 0, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Connected Clients",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "avg:redis.net.clients{*}" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 6, "y": 0, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Keyspace Hit Ratio",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1 / (query1 + query2)" }],
+          "queries": [
+            { "name": "query1", "data_source": "metrics", "query": "sum:redis.stats.keyspace_hits{*}.as_count()" },
+            { "name": "query2", "data_source": "metrics", "query": "sum:redis.stats.keyspace_misses{*}.as_count()" }
+          ],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 3, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "App — Cache Operations",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "sum:cache.requests{*} by {service,operation,result}.as_rate()" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 6, "y": 3, "width": 6, "height": 3 }
+    }
+  ],
+  "layout_type": "ordered",
+  "template_variables": []
+}

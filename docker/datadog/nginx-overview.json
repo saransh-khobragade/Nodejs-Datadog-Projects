@@ -1,0 +1,63 @@
+{
+  "title": "Nginx (Edge)",
+  "description": "Load balancer edge metrics from nginx stub_status integration.",
+  "widgets": [
+    {
+      "definition": {
+        "title": "Request Rate",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "sum:nginx.net.request_per_s{*}" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 0, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Edge vs App Request Rate",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }, { "formula": "query2" }],
+          "queries": [
+            { "name": "query1", "data_source": "metrics", "query": "sum:nginx.net.request_per_s{*}" },
+            { "name": "query2", "data_source": "metrics", "query": "sum:http.requests{service:express-api}.as_rate()" }
+          ],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 6, "y": 0, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Active Connections",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "avg:nginx.net.connections{*}" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 3, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Connection States",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }, { "formula": "query2" }, { "formula": "query3" }],
+          "queries": [
+            { "name": "query1", "data_source": "metrics", "query": "avg:nginx.net.reading{*}" },
+            { "name": "query2", "data_source": "metrics", "query": "avg:nginx.net.writing{*}" },
+            { "name": "query3", "data_source": "metrics", "query": "avg:nginx.net.waiting{*}" }
+          ],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 6, "y": 3, "width": 6, "height": 3 }
+    }
+  ],
+  "layout_type": "ordered",
+  "template_variables": []
+}

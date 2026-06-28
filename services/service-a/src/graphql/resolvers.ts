@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { metrics } from '../observability';
-import { users, products, orders } from './data';
+import { metrics } from '@app/observability';
+import { users, products, orders } from '@app/shared';
 
 interface CreateOrderInput {
   amount: number;

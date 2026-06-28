@@ -1,5 +1,5 @@
 {
-  "title": "Express API Overview",
+  "title": "Service A (API)",
   "description": "Import via Datadog → Dashboards → New Dashboard → Import JSON. Mirrors Grafana dashboard express-api-overview.",
   "widgets": [
     {

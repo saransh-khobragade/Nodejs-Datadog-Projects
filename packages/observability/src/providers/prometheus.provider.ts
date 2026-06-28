@@ -31,6 +31,18 @@ const PROMETHEUS_NAMES: Record<string, string> = {
   'http.response_size': 'http_response_size_bytes',
   'http.errors': 'http_errors_total',
   'graphql.errors': 'graphql_errors_total',
+  'messaging.produced': 'messaging_produced_total',
+  'messaging.consumed': 'messaging_consumed_total',
+  'messaging.processing_time': 'messaging_processing_time_ms',
+  'messaging.produce_time': 'messaging_produce_time_ms',
+  'pipeline.queue_wait': 'pipeline_queue_wait_ms',
+  'pipeline.e2e_time': 'pipeline_e2e_time_ms',
+  'db.query_time': 'db_query_time_ms',
+  'db.transaction_time': 'db_transaction_time_ms',
+  'db.errors': 'db_errors_total',
+  'cache.requests': 'cache_requests_total',
+  'storage.uploads': 'storage_uploads_total',
+  'storage.upload_time': 'storage_upload_time_ms',
   'app.info': 'app_info',
 };
 

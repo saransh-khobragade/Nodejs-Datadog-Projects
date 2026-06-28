@@ -1,0 +1,162 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    { "title": "Services", "url": "/d/services-overview", "type": "link" },
+    { "title": "Kafka", "url": "/d/kafka-overview", "type": "link" },
+    { "title": "RabbitMQ", "url": "/d/rabbitmq-overview", "type": "link" },
+    { "title": "Postgres", "url": "/d/postgres-overview", "type": "link" },
+    { "title": "S3", "url": "/d/s3-overview", "type": "link" }
+  ],
+  "panels": [
+    {
+      "title": "Orders Created by Pipeline",
+      "description": "HTTP orders entering each pipeline (sync stage)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(rate(api_orders_created_total{service=\"express-api\"}[5m])) by (pipeline)",
+          "legendFormat": "pipeline {{pipeline}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" } }
+    },
+    {
+      "title": "Kafka Produced by Topic",
+      "description": "Async produce rate per pipeline topic (orders.created.{id})",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(messaging_produced_total{system=\"kafka\",destination=~\"orders.created.*\"}[5m])) by (destination)",
+          "legendFormat": "{{destination}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" } }
+    },
+    {
+      "title": "RabbitMQ Published by Queue",
+      "description": "Enriched messages per pipeline queue (orders.enriched.{id})",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(messaging_produced_total{system=\"rabbitmq\",destination=~\"orders.enriched.*\"}[5m])) by (destination)",
+          "legendFormat": "{{destination}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" } }
+    },
+    {
+      "title": "Pipeline Backlog",
+      "description": "Kafka consumer lag + RabbitMQ queue depth per pipeline",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "expr": "sum(kafka_consumergroup_lag{topic=~\"orders.created.*\"}) by (consumergroup, topic)",
+          "legendFormat": "kafka {{consumergroup}}:{{topic}}"
+        },
+        {
+          "expr": "sum(rabbitmq_queue_messages_ready{queue=~\"orders.enriched.*\"}) by (queue)",
+          "legendFormat": "rabbit {{queue}}"
+        }
+      ]
+    },
+    {
+      "title": "S3 Uploads by Pipeline",
+      "description": "Final dump rate — one object per order in pipeline-{id}/orders/",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "expr": "sum(rate(storage_uploads_total{status=\"success\"}[5m]))",
+          "legendFormat": "uploads/s"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(storage_upload_time_ms_bucket[5m])) by (le))",
+          "legendFormat": "p95 ms"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" } }
+    },
+    {
+      "title": "End-to-End Funnel (all pipelines)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 24 },
+      "targets": [
+        {
+          "expr": "sum(rate(api_orders_created_total{service=\"express-api\"}[5m]))",
+          "legendFormat": "1. created"
+        },
+        {
+          "expr": "sum(rate(messaging_produced_total{system=\"kafka\",destination=~\"orders.created.*\"}[5m]))",
+          "legendFormat": "2. kafka produced"
+        },
+        {
+          "expr": "sum(rate(messaging_consumed_total{system=\"kafka\",source=~\"orders.created.*\"}[5m]))",
+          "legendFormat": "3. kafka consumed"
+        },
+        {
+          "expr": "sum(rate(messaging_produced_total{system=\"rabbitmq\",destination=~\"orders.enriched.*\"}[5m]))",
+          "legendFormat": "4. rabbit published"
+        },
+        {
+          "expr": "sum(rate(messaging_consumed_total{system=\"rabbitmq\",source=~\"orders.enriched.*\"}[5m]))",
+          "legendFormat": "5. rabbit consumed"
+        },
+        {
+          "expr": "sum(rate(storage_uploads_total{status=\"success\"}[5m]))",
+          "legendFormat": "6. s3 dumped"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" } }
+    },
+    {
+      "title": "Pipeline SLO (e2e + queue wait p95)",
+      "description": "pipeline.e2e_time = 201 to S3. pipeline.queue_wait = time sitting in Kafka/RabbitMQ before consumption.",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 32 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(pipeline_e2e_time_ms_bucket[5m])) by (le, pipeline))",
+          "legendFormat": "e2e p95 pipeline {{pipeline}}"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(pipeline_queue_wait_ms_bucket[5m])) by (le, system, pipeline))",
+          "legendFormat": "queue wait p95 {{system}} pipeline {{pipeline}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms" } }
+    },
+    {
+      "title": "Pipeline Errors",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 40 },
+      "targets": [
+        {
+          "expr": "sum(rate(messaging_produced_total{status=\"error\"}[5m])) by (system, destination)",
+          "legendFormat": "produce err {{system}} {{destination}}"
+        },
+        {
+          "expr": "sum(rate(messaging_consumed_total{status=\"error\"}[5m])) by (system, source)",
+          "legendFormat": "consume err {{system}} {{source}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops" } }
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": ["pipeline"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "timezone": "browser",
+  "title": "Pipeline",
+  "uid": "pipeline-overview",
+  "version": 3
+}

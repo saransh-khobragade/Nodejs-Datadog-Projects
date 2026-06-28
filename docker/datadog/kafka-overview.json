@@ -1,0 +1,62 @@
+{
+  "title": "Kafka",
+  "description": "Kafka broker metrics (integration) + app-level produce/consume from service-a and service-c.",
+  "widgets": [
+    {
+      "definition": {
+        "title": "Consumer Lag",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "sum:kafka.consumer_lag{*} by {consumer_group,topic}" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 0, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "App — Kafka Produced / Consumed",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }, { "formula": "query2" }],
+          "queries": [
+            { "name": "query1", "data_source": "metrics", "query": "sum:messaging.produced{system:kafka} by {destination,status}.as_rate()" },
+            { "name": "query2", "data_source": "metrics", "query": "sum:messaging.consumed{system:kafka} by {source,status}.as_rate()" }
+          ],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 6, "y": 0, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "App — Processing Time p95",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "p95:messaging.processing_time{system:kafka} by {service}" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 3, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "App — Kafka Errors",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }, { "formula": "query2" }],
+          "queries": [
+            { "name": "query1", "data_source": "metrics", "query": "sum:messaging.produced{system:kafka,status:error}.as_rate()" },
+            { "name": "query2", "data_source": "metrics", "query": "sum:messaging.consumed{system:kafka,status:error}.as_rate()" }
+          ],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 6, "y": 3, "width": 6, "height": 3 }
+    }
+  ],
+  "layout_type": "ordered",
+  "template_variables": []
+}

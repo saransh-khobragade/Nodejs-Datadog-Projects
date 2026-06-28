@@ -1,18 +1,78 @@
+x-pipeline-env: &pipeline-env
+  METRICS_PROVIDERS: ${METRICS_PROVIDERS:-prometheus}
+  METRICS_ENV: development
+  PG_HOST: postgres
+  PG_PORT: "5432"
+  PG_USER: app
+  PG_PASSWORD: app
+  PG_DATABASE: app
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  KAFKA_BROKERS: kafka:9092
+  RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+  S3_ENDPOINT: http://minio:9000
+  S3_ACCESS_KEY: minioadmin
+  S3_SECRET_KEY: minioadmin
+  S3_BUCKET: orders
+  DD_AGENT_HOST: datadog-agent
+  DD_API_KEY: ${DD_API_KEY:-}
+  PIPELINE_COUNT: ${PIPELINE_COUNT:-3}
+
 services:
-  app:
-    build: .
-    # No host port mapping: replicas are reached through the `lb` load balancer.
+  # ---------------- Pipeline services ----------------
+  service-a:
+    build:
+      context: .
+      args:
+        SERVICE: service-a
     expose:
       - "3000"
     environment:
-      PORT: 3000
-      METRICS_PROVIDERS: ${METRICS_PROVIDERS:-prometheus}
+      <<: *pipeline-env
+      PORT: "3000"
       METRICS_SERVICE: express-api
-      METRICS_ENV: development
-      DD_AGENT_HOST: datadog-agent
-      DD_API_KEY: ${DD_API_KEY:-}
+      KAFKA_CLIENT_ID: service-a
+    depends_on:
+      - postgres
+      - redis
+      - kafka
     deploy:
       replicas: ${APP_REPLICAS:-3}
+    restart: unless-stopped
+
+  service-c:
+    build:
+      context: .
+      args:
+        SERVICE: service-c
+    expose:
+      - "9100"
+    environment:
+      <<: *pipeline-env
+      METRICS_SERVICE: service-c
+      METRICS_PORT: "9100"
+      KAFKA_CLIENT_ID: service-c
+    depends_on:
+      - kafka
+      - rabbitmq
+      - redis
+    restart: unless-stopped
+
+  service-d:
+    build:
+      context: .
+      args:
+        SERVICE: service-d
+    expose:
+      - "9100"
+    environment:
+      <<: *pipeline-env
+      METRICS_SERVICE: service-d
+      METRICS_PORT: "9100"
+    depends_on:
+      - rabbitmq
+      - postgres
+      - minio
     restart: unless-stopped
 
   lb:
@@ -22,10 +82,9 @@ services:
     volumes:
       - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
-      - app
+      - service-a
     restart: unless-stopped
 
-  # Converts nginx stub_status into Prometheus metrics (scraped by Prometheus).
   nginx-exporter:
     image: nginx/nginx-prometheus-exporter:1.3.0
     command:
@@ -34,6 +93,102 @@ services:
       - lb
     restart: unless-stopped
 
+  # ---------------- Infrastructure ----------------
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    volumes:
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  kafka:
+    image: apache/kafka:3.8.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - ./docker/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    ports:
+      - "15672:15672"
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_PROMETHEUS_AUTH_TYPE: public
+    ports:
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+    restart: unless-stopped
+
+  minio-setup:
+    image: minio/mc
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 minioadmin minioadmin; do echo 'waiting for minio'; sleep 2; done;
+      mc mb --ignore-existing local/orders;
+      echo 'minio bucket ready';
+      "
+    restart: "no"
+
+  # ---------------- Infra exporters ----------------
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.16.0
+    environment:
+      DATA_SOURCE_NAME: "postgresql://app:app@postgres:5432/app?sslmode=disable"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.66.0
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.8.0
+    command:
+      - --kafka.server=kafka:9092
+    depends_on:
+      - kafka
+    restart: unless-stopped
+
+  # ---------------- Monitoring ----------------
   prometheus:
     image: prom/prometheus:v2.55.1
     ports:
@@ -69,7 +224,7 @@ services:
       VUS: ${K6_VUS:-10}
       INTERVAL: ${K6_INTERVAL:-5}
       DURATION: ${K6_DURATION:-720h}
-    command: run /scripts/loop.js
+    command: run /scripts/pipeline.js
     depends_on:
       - lb
     restart: unless-stopped
@@ -85,10 +240,13 @@ services:
       DD_APM_ENABLED: "true"
       DD_APM_NON_LOCAL_TRAFFIC: "true"
     volumes:
-      # Datadog nginx integration: agent scrapes nginx stub_status directly.
       - ./docker/datadog/nginx.d:/etc/datadog-agent/conf.d/nginx.d:ro
     ports:
       - "8125:8125/udp"
       - "8126:8126"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+volumes:
+  pgdata:
+  miniodata:

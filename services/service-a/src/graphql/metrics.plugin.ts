@@ -1,5 +1,5 @@
 import type { ApolloServerPlugin } from '@apollo/server';
-import { metrics } from '../observability';
+import { metrics } from '@app/observability';
 
 /** Error codes Apollo assigns before execution (bad query from the client) */
 const PRE_EXECUTION_ERROR_CODES = new Set([

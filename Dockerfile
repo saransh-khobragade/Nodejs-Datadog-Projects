@@ -1,24 +1,22 @@
-# --- Build stage ---
+# --- Build stage: compile all workspaces ---
 FROM node:20-slim AS build
-WORKDIR /app
+WORKDIR /repo
 
-COPY package*.json ./
+COPY package*.json tsconfig.base.json tsconfig.json ./
+COPY packages ./packages
+COPY services ./services
+
 RUN npm ci
-
-COPY tsconfig.json ./
-COPY src ./src
 RUN npm run build
 
-# --- Runtime stage ---
+# --- Runtime stage: run a single service selected via SERVICE ---
 FROM node:20-slim AS runtime
-WORKDIR /app
+WORKDIR /repo
+ARG SERVICE
 ENV NODE_ENV=production
 
-COPY package*.json ./
-RUN npm ci --omit=dev
+# Bring over installed deps (with workspace symlinks) and compiled output.
+COPY --from=build /repo ./
 
-COPY --from=build /app/dist ./dist
-
-EXPOSE 3000
-USER node
+WORKDIR /repo/services/${SERVICE}
 CMD ["node", "dist/index.js"]

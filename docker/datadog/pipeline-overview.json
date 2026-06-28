@@ -1,0 +1,95 @@
+{
+  "title": "Pipeline",
+  "description": "End-to-end order flow: created -> Kafka -> enriched -> RabbitMQ -> S3. Import via Datadog Dashboards -> Import JSON.",
+  "widgets": [
+    {
+      "definition": {
+        "title": "End-to-End Funnel",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [
+            { "formula": "query1" }, { "formula": "query2" }, { "formula": "query3" },
+            { "formula": "query4" }, { "formula": "query5" }, { "formula": "query6" }
+          ],
+          "queries": [
+            { "name": "query1", "data_source": "metrics", "query": "sum:api.orders.created{service:express-api}.as_rate()" },
+            { "name": "query2", "data_source": "metrics", "query": "sum:messaging.produced{system:kafka,destination:orders.created}.as_rate()" },
+            { "name": "query3", "data_source": "metrics", "query": "sum:messaging.consumed{system:kafka,source:orders.created}.as_rate()" },
+            { "name": "query4", "data_source": "metrics", "query": "sum:messaging.produced{system:rabbitmq,destination:orders.enriched}.as_rate()" },
+            { "name": "query5", "data_source": "metrics", "query": "sum:messaging.consumed{system:rabbitmq,source:orders.enriched}.as_rate()" },
+            { "name": "query6", "data_source": "metrics", "query": "sum:storage.uploads{status:success}.as_rate()" }
+          ],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 0, "width": 12, "height": 4 }
+    },
+    {
+      "definition": {
+        "title": "Pipeline Backlog",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }, { "formula": "query2" }],
+          "queries": [
+            { "name": "query1", "data_source": "metrics", "query": "sum:kafka.consumer_lag{*} by {consumer_group,topic}" },
+            { "name": "query2", "data_source": "metrics", "query": "sum:rabbitmq.queue.messages{*} by {queue}" }
+          ],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 4, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Stage Latency p95",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [
+            { "formula": "query1" }, { "formula": "query2" }, { "formula": "query3" }, { "formula": "query4" }
+          ],
+          "queries": [
+            { "name": "query1", "data_source": "metrics", "query": "p95:messaging.processing_time{system:kafka}" },
+            { "name": "query2", "data_source": "metrics", "query": "p95:messaging.processing_time{system:rabbitmq}" },
+            { "name": "query3", "data_source": "metrics", "query": "p95:storage.upload_time{*}" },
+            { "name": "query4", "data_source": "metrics", "query": "p95:db.query_time{*}" }
+          ],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 6, "y": 4, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Pipeline Errors",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [
+            { "formula": "query1" }, { "formula": "query2" }, { "formula": "query3" }, { "formula": "query4" }
+          ],
+          "queries": [
+            { "name": "query1", "data_source": "metrics", "query": "sum:messaging.produced{status:error} by {system}.as_rate()" },
+            { "name": "query2", "data_source": "metrics", "query": "sum:messaging.consumed{status:error} by {system}.as_rate()" },
+            { "name": "query3", "data_source": "metrics", "query": "sum:storage.uploads{status:error}.as_rate()" },
+            { "name": "query4", "data_source": "metrics", "query": "sum:db.errors{*}.as_rate()" }
+          ],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 0, "y": 7, "width": 6, "height": 3 }
+    },
+    {
+      "definition": {
+        "title": "Order Value (revenue/s)",
+        "type": "timeseries",
+        "requests": [{
+          "formulas": [{ "formula": "query1" }],
+          "queries": [{ "name": "query1", "data_source": "metrics", "query": "sum:api.order_value.sum{service:express-api} by {currency}.as_rate()" }],
+          "response_format": "timeseries"
+        }]
+      },
+      "layout": { "x": 6, "y": 7, "width": 6, "height": 3 }
+    }
+  ],
+  "layout_type": "ordered",
+  "template_variables": []
+}
